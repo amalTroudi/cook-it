@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cook'it — Vous êtes le chef</title>
+  
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    /* ==================================================== */
+    /* SYSTEM DESIGN & VARIABLES                            */
+    /* ==================================================== */
+    :root {
+      --green: #2D6A2D;
+      --green-light: #3E8B3E;
+      --green-pale: #EAF3EA;
+      --red: #C0392B;
+      --red-light: #E8534A;
+      --cream: #FAFAF7;
+      --dark: #1A2B1A;
+      --gray: #6B7B6B;
+      --gray-light: #F2F4F2;
+      --white: #FFFFFF;
+      --shadow: 0 4px 12px rgba(45, 106, 45, 0.06);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #E4E8E4;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      color: var(--dark);
+    }
+
+    /* CONTENEUR SIMULATEUR TÉLÉPHONE MURAL */
+    .phone-container {
+      width: 100%;
+      max-width: 412px;
+      height: 845px;
+      background: var(--cream);
+      box-shadow: 0 16px 48px rgba(0,0,0,0.2);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      border-radius: 36px;
+      border: 10px solid var(--dark);
+    }
+
+    /* EN-TÊTE FIXE */
+    .app-header {
+      background: var(--white);
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid var(--green-pale);
+      position: sticky;
+      top: 0;
+      z-index: 90;
+    }
+
+    .app-logo {
+      font-family: 'Poppins', sans-serif;
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--green);
+    }
+    .app-logo span { color: var(--red); }
+
+    .user-profile-badge {
+      background: var(--green-pale);
+      color: var(--green);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    /* ZONE DE DÉFILEMENT */
+    .app-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      padding-bottom: 92px;
+    }
+
+    .app-page {
+      display: none;
+    }
+    .app-page.active {
+      display: block;
+    }
+
+    /* BARRE DE NAVIGATION BASSE */
+    .bottom-nav {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 76px;
+      background: var(--white);
+      border-top: 2px solid var(--green-pale);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      z-index: 100;
+      padding-bottom: 6px;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: none;
+      border: none;
+      color: var(--gray);
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      position: relative;
+      width: 25%;
+    }
+
+    .nav-item.active {
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    .nav-item-icon {
+      font-size: 22px;
+      margin-bottom: 2px;
+    }
+
+    .cart-badge {
+      position: absolute;
+      top: -4px;
+      right: 18px;
+      background: var(--red);
+      color: white;
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 10px;
+      font-weight: bold;
+    }
+
+    /* ÉCRAN D'AUTHENTIFICATION UNIQUE (BLOCAGE INITIAL) */
+    .auth-overlay {
+      background: var(--cream);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      height: 100%;
+    }
+
+    .auth-brand {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    .auth-brand h2 {
+      font-family: 'Poppins', sans-serif;
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--green);
+    }
+    .auth-brand p {
+      font-size: 13px;
+      color: var(--gray);
+      letter-spacing: 0.5px;
+    }
+
+    .auth-tabs {
+      display: flex;
+      border-bottom: 2px solid var(--gray-light);
+      margin-bottom: 20px;
+    }
+    .auth-tab-btn {
+      flex: 1;
+      background: none;
+      border: none;
+      padding: 10px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--gray);
+      cursor: pointer;
+    }
+    .auth-tab-btn.active {
+      color: var(--green);
+      border-bottom: 3px solid var(--green);
+    }
+
+    .auth-panel { display: none; }
+    .auth-panel.active { display: block; }
+
+    /* COMPOSANTS DE FORMULAIRES */
+    .input-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-top: 12px;
+    }
+    .input-field label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--dark);
+    }
+    .input-field input, .input-field select {
+      padding: 11px;
+      border: 1px solid #DDD;
+      border-radius: 8px;
+      font-size: 12px;
+      background: var(--white);
+      outline: none;
+    }
+
+    .grid-2-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-action {
+      background: var(--green);
+      color: white;
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 14px;
+      margin-top: 20px;
+      cursor: pointer;
+    }
+
+    /* BLOC HERO ACCUEIL */
+    .welcome-hero {
+      background: linear-gradient(135deg, var(--green) 0%, #173B17 100%);
+      color: white;
+      padding: 20px 16px;
+      border-radius: 18px;
+      margin-bottom: 20px;
+    }
+    .welcome-hero h1 { font-family: 'Poppins', sans-serif; font-size: 24px; font-weight: 800; line-height: 1.2; }
+    .welcome-hero .slogan { font-size: 13px; font-weight: 400; opacity: 0.95; }
+
+    .section-title { font-family: 'Poppins', sans-serif; font-size: 15px; font-weight: 700; margin: 18px 0 10px 2px; }
+    
+    /* MAGASINS & FILTRES HORIZONTAUX */
+    .horizontal-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+    }
+    .horizontal-scroll::-webkit-scrollbar { display: none; }
+
+    .chip-btn {
+      background: var(--white);
+      padding: 8px 14px;
+      border-radius: 20px;
+      border: 1px solid #E2E8E2;
+      font-size: 12px;
+      white-space: nowrap;
+      cursor: pointer;
+      color: var(--dark);
+    }
+    .chip-btn.active {
+      background: var(--green-pale);
+      border-color: var(--green);
+      color: var(--green);
+      font-weight: 600;
+    }
+
+    /* CARTES DU CATALOGUE */
+    .cards-grid { display: flex; flex-direction: column; gap: 12px; margin-top: 10px; }
+    .plat-card {
+      background: var(--white);
+      border-radius: 16px;
+      padding: 12px;
+      box-shadow: var(--shadow);
+      display: flex;
+      gap: 14px;
+      cursor: pointer;
+    }
+    .plat-img-box { width: 75px; height: 75px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 36px; }
+    .plat-info { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+    .plat-name { font-size: 14px; font-weight: 700; }
+    .plat-meta { font-size: 11px; color: var(--gray); }
+    .plat-footer { display: flex; justify-content: space-between; align-items: center; }
+    .plat-price { font-size: 15px; font-weight: 800; color: var(--green); }
+    
+    .btn-add-sm {
+      background: var(--green);
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* MODALE DE COMMANDE / DÉTAILS COFFRET */
+    .modal {
+      display: none; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.5); z-index: 200; justify-content: flex-end; flex-direction: column;
+    }
+    .modal.show { display: flex; }
+    .modal-content {
+      background: white; border-top-left-radius: 24px; border-top-right-radius: 24px;
+      max-height: 85%; overflow-y: auto; padding: 20px 16px;
+    }
+    .modal-close { float: right; font-size: 24px; border: none; background: none; cursor: pointer; color: var(--gray); }
+
+    /* PANIER */
+    .cart-item {
+      background: var(--white); padding: 12px; border-radius: 14px;
+      display: flex; align-items: center; gap: 12px; margin-bottom: 10px; box-shadow: var(--shadow);
+    }
+    .qty-picker {
+      display: flex; align-items: center; gap: 8px; background: var(--gray-light);
+      padding: 4px 8px; border-radius: 20px;
+    }
+    .qty-btn { width: 22px; height: 22px; background: var(--white); border: none; border-radius: 50%; font-weight: bold; cursor: pointer; }
+    .qty-val { font-size: 12px; font-weight: 600; min-width: 45px; text-align: center; }
+
+    .block-box { background: var(--white); padding: 14px; border-radius: 14px; margin-top: 14px; box-shadow: var(--shadow); }
+    .block-title { font-size: 13px; font-weight: 700; margin-bottom: 10px; }
+
+    .radio-label {
+      display: flex; gap: 10px; border: 1px solid var(--gray-light);
+      padding: 10px; border-radius: 10px; cursor: pointer; margin-bottom: 8px;
+    }
+    .radio-text strong { display: block; font-size: 12px; }
+    .radio-text span { font-size: 11px; color: var(--gray); }
+
+    .total-line { display: flex; justify-content: space-between; font-size: 12px; margin-top: 6px; }
+    .total-final { font-weight: 800; font-size: 15px; border-top: 1px dashed #DDD; margin-top: 10px; padding-top: 10px; }
+
+    /* SUIVI TIMELINE */
+    .timeline { margin: 20px 6px; position: relative; padding-left: 20px; }
+    .timeline::before { content: ''; position: absolute; left: 5px; top: 0; bottom: 0; width: 2px; background: #DDD; }
+    .timeline-node { position: relative; padding-bottom: 24px; display: flex; gap: 10px; }
+    .timeline-circle { position: absolute; left: -19px; top: 4px; width: 12px; height: 12px; border-radius: 50%; background: #DDD; }
+    .timeline-text strong { display: block; font-size: 13px; color: var(--gray); }
+    .timeline-text span { font-size: 11px; color: var(--gray); }
+    .timeline-node.active .timeline-circle { background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .timeline-node.active .timeline-text strong { color: var(--dark); }
+
+    /* VISUEL SCANNER */
+    .scanner-box {
+      width: 170px; height: 170px; background: #111; margin: 15px auto;
+      border-radius: 16px; position: relative; display: flex; align-items: center; justify-content: center;
+      border: 3px solid var(--green); overflow: hidden;
+    }
+    .scanner-laser {
+      position: absolute; width: 100%; height: 3px; background: var(--red-light);
+      top: 0; animation: laserMove 2s infinite linear;
+    }
+    @keyframes laserMove { 0% { top: 0%; } 50% { top: 100%; } 100% { top: 0%; } }
+
+    .scan-ing-card {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 12px; background: var(--gray-light); border-radius: 8px; margin-bottom: 6px; font-size: 12px;
+    }
+    .circle-check { width: 18px; height: 18px; border: 2px solid var(--green); border-radius: 50%; display: flex; align-items: center; justify-content: center; background: white; font-weight: bold; font-size: 10px; }
+    .circle-check.checked { background: var(--green); color: white; }
+
+    .recipe-step-item { padding: 8px 10px; background: var(--cream); border-left: 3px solid var(--gray); font-size: 12px; margin-bottom: 6px; cursor: pointer; }
+    .recipe-step-item.done { border-left-color: var(--green); text-decoration: line-through; opacity: 0.5; }
+
+    /* TOAST */
+    .toast {
+      position: absolute; top: 75px; left: 50%; transform: translateX(-50%);
+      background: var(--dark); color: white; font-size: 11px; padding: 8px 16px;
+      border-radius: 20px; display: none; z-index: 300;
+    }
+  </style>
+</head>
+<body>
+
+<div class="phone-container">
+  
+  <div class="toast" id="toast-notif"></div>
+
+  <section id="page-auth" class="auth-overlay">
+    <div class="auth-brand">
+      <h2>cook<span>'it</span></h2>
+      <p>cook it vous êtes le chef</p>
+    </div>
+
+    <div class="auth-tabs">
+      <button class="auth-tab-btn active" id="tab-login" onclick="toggleAuthMode('login')">Connexion</button>
+      <button class="auth-tab-btn" id="tab-register" onclick="toggleAuthMode('register')">Inscription</button>
+    </div>
+
+    <div id="panel-login" class="auth-panel active">
+      <form onsubmit="soumettreConnexion(event)">
+        <div class="input-field">
+          <label>Adresse Email</label>
+          <input type="email" required placeholder="chef@cookit.fr" value="chef@cookit.fr">
+        </div>
+        <div class="input-field">
+          <label>Mot de passe</label>
+          <input type="password" required placeholder="••••••••" value="12345678">
+        </div>
+        <button type="submit" class="btn-action">Se connecter 🚀</button>
+      </form>
+    </div>
+
+    <div id="panel-register" class="auth-panel">
+      <form onsubmit="soumettreInscription(event)">
+        <div class="grid-2-col">
+          <div class="input-field">
+            <label>Prénom</label>
+            <input type="text" id="reg-prenom" required placeholder="Amal">
+          </div>
+          <div class="input-field">
+            <label>Nom</label>
+            <input type="text" required placeholder="Dupont">
+          </div>
+        </div>
+        <div class="input-field">
+          <label>Adresse Email</label>
+          <input type="email" required placeholder="amal@exemple.fr">
+        </div>
+        <div class="input-field">
+          <label>Mot de passe (8 caract. min)</label>
+          <input type="password" required minlength="8" placeholder="••••••••">
+        </div>
+        <button type="submit" class="btn-action" style="background: var(--green-light);">Créer mon compte 🥑</button>
+      </form>
+    </div>
+  </section>
+
+  <header class="app-header" id="main-header" style="display: none;">
+    <div class="app-logo">cook<span>'it</span></div>
+    <div class="user-profile-badge" id="user-display-name">👤 Prénom</div>
+  </header>
+
+  <main class="app-content" id="main-content" style="display: none;">
+
+    <section id="page-home" class="app-page active">
+      <div class="welcome-hero">
+        <h1>cook it<br><span class="slogan">vous êtes le chef</span></h1>
+        <p>Sélectionnez vos ingrédients frais et cuisinez comme un chef à la maison.</p>
+      </div>
+
+      <div class="section-title">1. Choisir un magasin de retrait</div>
+      <div class="horizontal-scroll">
+        <button class="chip-btn active" onclick="selectMagasin('Auchan Lille', this)">🏪 Auchan Lille</button>
+        <button class="chip-btn" onclick="selectMagasin('Carrefour Englos', this)">🏪 Carrefour Englos</button>
+        <button class="chip-btn" onclick="selectMagasin('E.Leclerc Faches', this)">🏪 E.Leclerc Faches</button>
+      </div>
+
+      <div class="section-title">2. Filtrer par envie</div>
+      <div class="horizontal-scroll">
+        <button class="chip-btn active" onclick="filtrerCatalogue('tous', this)">✨ Tous</button>
+        <button class="chip-btn" onclick="filtrerCatalogue('rapide', this)">⏱ Rapide</button>
+        <button class="chip-btn" onclick="filtrerCatalogue('famille', this)">👨‍👩‍👧‍👦 Famille</button>
+        <button class="chip-btn" onclick="filtrerCatalogue('veggie', this)">🌱 Veggie</button>
+      </div>
+
+      <div class="section-title">3. Vos Coffrets Disponibles</div>
+      <div class="cards-grid" id="container-catalogue">
+        </div>
+    </section>
+
+    <section id="page-cart" class="app-page">
+      <div style="font-family:'Poppins'; font-size:20px; font-weight:800; margin-bottom:14px;">🛒 Votre Panier</div>
+      
+      <div id="container-panier-items">
+        </div>
+
+      <div id="bloc-checkout-options" style="display: none;">
+        <div class="block-box">
+          <div class="block-title">⏱ Mode de récupération</div>
+          <div class="radio-label">
+            <input type="radio" name="delivery-mode" value="instant" checked onchange="toggleFormulaireHoraire(false)">
+            <div class="radio-text">
+              <strong>Retrait Instantané</strong>
+              <span>Prêt au comptoir d'accueil en 15-30 min</span>
+            </div>
+          </div>
+          <div class="radio-label">
+            <input type="radio" name="delivery-mode" value="planifie" onchange="toggleFormulaireHoraire(true)">
+            <div class="radio-text">
+              <strong>Planifier mon retrait</strong>
+              <span>Choisir un jour et un créneau spécifique</span>
+            </div>
+          </div>
+
+          <div id="formulaire-retrait-planifie" style="display: none; margin-top: 10px; border-top: 1px dashed #DDD; padding-top: 10px;">
+            <div class="input-field">
+              <label>Date désirée</label>
+              <input type="date" id="input-date-pick">
+            </div>
+            <div class="input-field">
+              <label>Créneau horaire disponible</label>
+              <select id="input-time-pick">
+                <option>11h00 - 13h00</option>
+                <option>16h30 - 18h30</option>
+                <option>18h30 - 20h30</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="block-box">
+          <div class="block-title">💳 Mode de Règlement</div>
+          <div class="input-field">
+            <label>Numéro de carte de paiement</label>
+            <input type="text" placeholder="4532 0000 0000 0000" value="4532 8812 0093 4411">
+          </div>
+          <div class="grid-2-col">
+            <div class="input-field">
+              <label>Expiration</label>
+              <input type="text" value="10/29" placeholder="MM/AA">
+            </div>
+            <div class="input-field">
+              <label>CVC</label>
+              <input type="text" value="731" placeholder="123">
+            </div>
+          </div>
+        </div>
+
+        <div class="block-box">
+          <div class="total-line"><span>Sous-total coffrets</span><span id="txt-subtotal">0.00 €</span></div>
+          <div class="total-line"><span>Frais de conditionnement</span><span style="color:var(--green); font-weight:700;">Gratuit</span></div>
+          <div class="total-line total-final">
+            <span>Total Général</span><span id="txt-total">0.00 €</span>
+          </div>
+          <button class="btn-action" onclick="procederAuPaiement()">Confirmer & Régler ma commande</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="page-track" class="app-page">
+      <div style="font-family:'Poppins'; font-size:20px; font-weight:800; margin-bottom:14px;">📦 Suivi Commande</div>
+      
+      <div class="block-box" style="border-left: 4px solid var(--green);">
+        <div style="font-weight:700; font-size:14px;" id="track-order-id">Commande #CKT-XXXX</div>
+        <div style="font-size:11px; color:var(--gray); margin-top:2px;" id="track-summary-mode">Retrait : Instantané</div>
+      </div>
+
+      <div class="timeline">
+        <div class="timeline-node" id="step-node-1">
+          <div class="timeline-circle"></div>
+          <div class="timeline-text">
+            <strong>Paiement validé</strong>
+            <span>Votre commande est enregistrée en caisse</span>
+          </div>
+        </div>
+        <div class="timeline-node" id="step-node-2">
+          <div class="timeline-circle"></div>
+          <div class="timeline-text">
+            <strong>Préparation du coffret</strong>
+            <span>Le magasin rassemble vos ingrédients ultra-frais</span>
+          </div>
+        </div>
+        <div class="timeline-node" id="step-node-3">
+          <div class="timeline-circle"></div>
+          <div class="timeline-text">
+            <strong>Disponible au comptoir ! 🎉</strong>
+            <span>Présentez-vous au point d'accueil pour le retrait</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="block-box" id="box-recuperation-bouton" style="display: none; text-align: center; border: 2px dashed var(--green);">
+        <p style="font-size: 12px; font-weight: 600; margin-bottom: 8px;">Vous avez récupéré votre Box en magasin ?</p>
+        <button class="btn-action" style="margin-top:0; background:var(--green-light);" onclick="allerAuScanner()">Passer à l'étape Cuisine 👨‍🍳</button>
+      </div>
+    </section>
+
+    <section id="page-scan" class="app-page">
+      <div style="font-family:'Poppins'; font-size:20px; font-weight:800; margin-bottom:14px;">📷 Scanner ma Box</div>
+      
+      <div class="block-box" style="text-center">
+        <p style="font-size: 12px; color: var(--gray); text-align:center;">Scannez le QR Code présent sur l'étiquette de votre boîte pour débloquer la vérification.</p>
+        
+        <div class="scanner-box">
+          <div class="scanner-laser"></div>
+          <span style="font-size: 54px; opacity: 0.15; color: white;">🔳</span>
+        </div>
+        
+        <div style="display:flex; gap:8px;">
+          <button class="btn-action" style="margin-top:5px; flex:1; font-size:11px; background:var(--gray-light); color:var(--dark);" onclick="declencherScanSimule('carbonara')">Simuler Scan : Carbonara</button>
+          <button class="btn-action" style="margin-top:5px; flex:1; font-size:11px; background:var(--gray-light); color:var(--dark);" onclick="declencherScanSimule('wok')">Simuler Scan : Wok Thaï</button>
+        </div>
+      </div>
+
+      <div id="scan-interactive-results" class="block-box" style="display: none; border: 2px solid var(--green);">
+        <div id="scan-box-header" style="display:flex; align-items:center; gap:12px; background:var(--green); color:white; padding:10px; border-radius:10px; margin-bottom:12px;">
+          </div>
+
+        <div style="margin-bottom: 12px;">
+          <div style="background: #DDD; height: 6px; border-radius: 3px; overflow: hidden; margin-bottom: 4px;">
+            <div id="progress-bar-fill" style="background: var(--green); height:100%; width:0%; transition: width 0.3s;"></div>
+          </div>
+          <div id="progress-bar-text" style="font-size:11px; font-weight:600; color:var(--gray);">0 / 0 ingrédient vérifié</div>
+        </div>
+
+        <div id="scan-ingredients-checklist">
+          </div>
+
+        <div class="block-title" style="margin-top:16px; border-top: 1px solid #EEE; padding-top:12px;">👨‍🍳 Instructions de préparation :</div>
+        <div id="scan-steps-list">
+          </div>
+      </div>
+    </section>
+
+  </main>
+
+  <nav class="bottom-nav" id="main-nav" style="display: none;">
+    <button class="nav-item active" id="nav-btn-home" onclick="changerOngletPrincipal('page-home', this)">
+      <span class="nav-item-icon">🍳</span>
+      <span>Coffrets</span>
+    </button>
+    <button class="nav-item" id="nav-btn-cart" onclick="changerOngletPrincipal('page-cart', this)">
+      <span class="nav-item-icon">🛒</span>
+      <span>Panier</span>
+      <span class="cart-badge" id="dom-cart-badge">0</span>
+    </button>
+    <button class="nav-item" id="nav-btn-track" onclick="changerOngletPrincipal('page-track', this)" style="display:none;">
+      <span class="nav-item-icon">📦</span>
+      <span>Suivi</span>
+    </button>
+    <button class="nav-item" id="nav-btn-scan" onclick="changerOngletPrincipal('page-scan', this)" style="display:none;">
+      <span class="nav-item-icon">📷</span>
+      <span>Scanner</span>
+    </button>
+  </nav>
+
+</div>
+
+<div class="modal" id="popup-recipe-detail" onclick="fermerPopupDetail()">
+  <div class="modal-content" onclick="event.stopPropagation()">
+    <button class="modal-close" onclick="fermerPopupDetail()">&times;</button>
+    <div id="popup-injected-data">
+      </div>
+  </div>
+</div>
+
+<script>
+  // BASE DE DONNÉES DE L'APPLICATION
+  const baseDeDonneesCoffrets = [
+    { id: 1, emoji: "🍝", color: "#FFF3E0", nom: "Pâtes Carbonara Maison", desc: "Spaghetti premium, lardons authentiques fumés, pecorino romano et œufs frais.", temps: "18 min", prix: 7.90, categorie: "rapide" },
+    { id: 2, emoji: "🍗", color: "#E8F5E9", nom: "Poulet Mariné au Citron", desc: "Filets de poulet fermiers français, citrons confits, pommes de terre grenailles.", temps: "25 min", prix: 9.50, categorie: "famille" },
+    { id: 3, emoji: "🥗", color: "#E3F2FD", nom: "Wok de Légumes Thaï", desc: "Mélange de légumes croquants, riz jasmin parfumé et sauce secrète thaï.", temps: "15 min", prix: 6.90, categorie: "veggie" },
+    { id: 4, emoji: "🍛", color: "#FCE4EC", nom: "Curry Doux de Pois Chiches", desc: "Pois chiches bios, lait de coco crémeux, pousses d'épinards et pain naan chaud.", temps: "22 min", prix: 8.20, categorie: "veggie" }
+  ];
+
+  const detailsRecettesScanner = {
+    "Pâtes Carbonara Maison": {
+      emoji: "🍝",
+      ingredients: [
+        { name: "Spaghetti Artisanaux", qty: "200g" },
+        { name: "Guanciale / Lardons fumés", qty: "120g" },
+        { name: "Pecorino Romano Râpé", qty: "60g" },
+        { name: "Œufs frais bios", qty: "3 pièces" }
+      ],
+      steps: [
+        "Faire cuire les spaghetti dans une eau salée pendant 8 à 9 minutes.",
+        "Faire dorer le guanciale à sec dans une poêle chaude jusqu'à ce qu'il soit croustillant.",
+        "Mélanger les jaunes d'œufs avec le Pecorino romano râpé et beaucoup de poivre.",
+        "Ajouter les pâtes égouttées dans la poêle, couper le feu, puis verser le mélange d'œufs avec un peu d'eau de cuisson."
+      ]
+    },
+    "Wok de Légumes Thaï": {
+      emoji: "🥗",
+      ingredients: [
+        { name: "Émincé de poivrons et brocolis", qty: "250g" },
+        { name: "Riz Jasmin parfumé", qty: "150g" },
+        { name: "Sauce soja et huiles fines aromatisées", qty: "1 fiole" },
+        { name: "Coriandre fraîche", qty: "1 botte" }
+      ],
+      steps: [
+        "Faire cuire le riz jasmin dans une casserole d'eau bouillante.",
+        "Faire chauffer le wok à feu vif avec un filet d'huile.",
+        "Faire sauter les légumes énergiquement pendant 5 minutes pour préserver le croquant.",
+        "Ajouter la sauce soja, mélanger le tout 2 minutes et dresser avec la coriandre."
+      ]
+    }
+  };
+
+  // ÉTAT DE L'APPLICATION
+  let prenomUtilisateur = "";
+  let panierActuel = [];
+  let magasinSelectionne = "Auchan Lille";
+  let idCommandeCourante = "";
+
+  // Compteurs pour la check-list du scanner
+  let totalIngredientsScan = 0;
+  let ingredientsCochesScan = 0;
+
+  // GESTIONNAIRE D'AUTHENTIFICATION
+  function toggleAuthMode(mode) {
+    document.getElementById('tab-login').classList.remove('active');
+    document.getElementById('tab-register').classList.remove('active');
+    document.getElementById('panel-login').classList.remove('active');
+    document.getElementById('panel-register').classList.remove('active');
+
+    if(mode === 'login') {
+      document.getElementById('tab-login').classList.add('active');
+      document.getElementById('panel-login').classList.add('active');
+    } else {
+      document.getElementById('tab-register').classList.add('add', 'active');
+      document.getElementById('panel-register').classList.add('active');
+    }
+  }
+
+  function soumettreConnexion(e) {
+    e.preventDefault();
+    prenomUtilisateur = "Chef";
+    activerApplicationPrincipale();
+  }
+
+  function soumettreInscription(e) {
+    e.preventDefault();
+    const inputPrenom = document.getElementById('reg-prenom').value;
+    prenomUtilisateur = inputPrenom ? inputPrenom : "Abonné";
+    activerApplicationPrincipale();
+  }
+
+  function activerApplicationPrincipale() {
+    document.getElementById('page-auth').style.display = 'none';
+    document.getElementById('main-header').style.display = 'flex';
+    document.getElementById('main-content').style.display = 'block';
+    document.getElementById('main-nav').style.display = 'flex';
+    
+    document.getElementById('user-display-name').textContent = "🟢 " + prenomUtilisateur;
+    genererToast(`Bienvenue, ${prenomUtilisateur} ! 👋`);
+    chargerCatalogueProduits(baseDeDonneesCoffrets);
+  }
+
+  // LOGIQUE DU CATALOGUE
+  function chargerCatalogueProduits(liste) {
+    const container = document.getElementById('container-catalogue');
+    if (!container) return;
+
+    container.innerHTML = liste.map(item => `
+      <div class="plat-card" onclick="ouvrirPopupDetailRecette(${item.id})">
+        <div class="plat-img-box" style="background: ${item.color}">${item.emoji}</div>
+        <div class="plat-info">
+          <div>
+            <div class="plat-name">${item.nom}</div>
+            <div class="plat-meta">⏱ ${item.temps} · Recette guidée</div>
+          </div>
+          <div class="plat-footer">
+            <span class="plat-price">${item.prix.toFixed(2)} €</span>
+            <button class="btn-add-sm" onclick="event.stopPropagation(); ajouterDirectementAuPanier(${item.id})">+ Ajouter</button>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function selectMagasin(nomMagasin, element) {
+    document.querySelectorAll('#page-home .chip-btn').forEach(btn => {
+      if(btn.textContent.includes('🏪')) btn.classList.remove('active');
+    });
+    element.classList.add('active');
+    magasinSelectionne = nomMagasin;
+    genererToast(`Magasin configuré : ${nomMagasin}`);
+  }
+
+  function filtrerCatalogue(categorie, element) {
+    document.querySelectorAll('#page-home .chip-btn').forEach(btn => {
+      if(!btn.textContent.includes('🏪')) btn.classList.remove('active');
+    });
+    element.classList.add('active');
+
+    const resultats = (categorie === 'tous') ? baseDeDonneesCoffrets : baseDeDonneesCoffrets.filter(p => p.categorie === categorie);
+    chargerCatalogueProduits(resultats);
+  }
+
+  // MODALE CONFI-DÉTAILS PRODUIT
+  let itemSelectionnePourModale = null;
+
+  function ouvrirPopupDetailRecette(id) {
+    const item = baseDeDonneesCoffrets.find(p => p.id === id);
+    itemSelectionnePourModale = item;
+    
+    const container = document.getElementById('popup-injected-data');
+    container.innerHTML = `
+      <div style="font-size:48px; text-align:center; margin-bottom:8px;">${item.emoji}</div>
+      <h3 style="font-family:'Poppins'; text-align:center; font-size:16px; font-weight:700;">${item.nom}</h3>
+      <p style="font-size:12px; text-align:center; color:var(--gray); margin-bottom:16px;">${item.desc}</p>
+      
+      <div class="input-field">
+        <label>Sélectionner le nombre de personnes :</label>
+        <select id="popup-qty-select">
+          <option value="1">Pour 1 personne (${item.prix.toFixed(2)} €)</option>
+          <option value="2" selected>Pour 2 personnes (${(item.prix*2).toFixed(2)} €)</option>
+          <option value="4">Pour 4 personnes (${(item.prix*4).toFixed(2)} €)</option>
+          <option value="6">Pour 6 personnes (${(item.prix*6).toFixed(2)} €)</option>
+        </select>
+      </div>
+
+      <button class="btn-action" onclick="validerAjoutModale()">Ajouter la box au panier</button>
+    `;
+    document.getElementById('popup-recipe-detail').classList.add('show');
+  }
+
+  function fermerPopupDetail() {
+    document.getElementById('popup-recipe-detail').classList.remove('show');
+  }
+
+  function validerAjoutModale() {
+    const quantiteCommandee = parseInt(document.getElementById('popup-qty-select').value);
+    executerAjoutPanier(itemSelectionnePourModale, quantiteCommandee);
+    fermerPopupDetail();
+  }
+
+  function ajouterDirectementAuPanier(id) {
+    const item = baseDeDonneesCoffrets.find(p => p.id === id);
+    executerAjoutPanier(item, 2); // Valeur par défaut : 2 personnes
+  }
+
+  function executerAjoutPanier(produit, quantite) {
+    const doublon = panierActuel.find(p => p.id === produit.id);
+    if(doublon) {
+      doublon.qty += quantite;
+    } else {
+      panierActuel.push({ ...produit, qty: quantite });
+    }
+    synchroniserBadgePanier();
+    genererToast("Box ajoutée au panier ! 🛒");
+  }
+
+  function synchroniserBadgePanier() {
+    const nbrTotal = panierActuel.reduce((acc, p) => acc + p.qty, 0);
+    document.getElementById('dom-cart-badge').textContent = nbrTotal;
+  }
+
+  // INTERFACE ET GESTION DU PANIER
+  function rafraichirVuePanier() {
+    const container = document.getElementById('container-panier-items');
+    const blocOptions = document.getElementById('bloc-checkout-options');
+
+    if(panierActuel.length === 0) {
+      container.innerHTML = `<div style="text-align:center; padding:40px; color:var(--gray); font-size:13px;">Votre panier est vide...</div>`;
+      blocOptions.style.display = 'none';
+      return;
+    }
+
+    blocOptions.style.display = 'block';
+    container.innerHTML = panierActuel.map(p => `
+      <div class="cart-item">
+        <div style="font-size:26px;">${p.emoji}</div>
+        <div style="flex:1;">
+          <div style="font-size:13px; font-weight:700;">${p.nom}</div>
+          <div style="font-size:12px; color:var(--green); font-weight:700;">${p.prix.toFixed(2)} € / pers.</div>
+        </div>
+        <div class="qty-picker">
+          <button class="qty-btn" onclick="modifierQuantitePanier(${p.id}, -1)">-</button>
+          <span class="qty-val">${p.qty} pers.</span>
+          <button class="qty-btn" onclick="modifierQuantitePanier(${p.id}, 1)">+</button>
+        </div>
+      </div>
+    `).join('');
+
+    let sousTotal = panierActuel.reduce((sum, item) => sum + (item.prix * item.qty), 0);
+    document.getElementById('txt-subtotal').textContent = sousTotal.toFixed(2) + " €";
+    document.getElementById('txt-total').textContent = sousTotal.toFixed(2) + " €";
+  }
+
+  function modifierQuantitePanier(id, quantiteChangement) {
+    const cible = panierActuel.find(p => p.id === id);
+    if (!cible) return;
+    
+    cible.qty += quantiteChangement;
+    if(cible.qty <= 0) {
+      panierActuel = panierActuel.filter(p => p.id !== id);
+    }
+    rafraichirVuePanier();
+    synchroniserBadgePanier();
+  }
+
+  function toggleFormulaireHoraire(doitAfficher) {
+    document.getElementById('formulaire-retrait-planifie').style.display = doitAfficher ? 'block' : 'none';
+  }
+
+  // CRÉATION DE COMMANDE ET TIMELINE DE SUIVI
+  function procederAuPaiement() {
+    idCommandeCourante = Math.floor(1000 + Math.random() * 9000);
+    document.getElementById('track-order-id').textContent = `Commande #CKT-${idCommandeCourante}`;
+
+    const modeSelectionne = document.querySelector('input[name="delivery-mode"]:checked').value;
+    if (modeSelectionne === 'planifie') {
+      const dateFournie = document.getElementById('input-date-pick').value || "Date choisie";
+      const heureFournie = document.getElementById('input-time-pick').value;
+      document.getElementById('track-summary-mode').textContent = `Retrait Planifié : ${dateFournie} à ${heureFournie} (Magasin : ${magasinSelectionne})`;
+    } else {
+      document.getElementById('track-summary-mode').textContent = `Retrait Instantané (Prêt en 15-30 min chez ${magasinSelectionne})`;
+    }
+
+    // Réinitialisation du panier
+    panierActuel = [];
+    synchroniserBadgePanier();
+
+    // Rendre visibles les onglets Suivi et Scanner d'après le User Flow
+    document.getElementById('nav-btn-track').style.display = 'flex';
+    document.getElementById('nav-btn-scan').style.display = 'flex';
+
+    // Redirection automatique vers le Suivi
+    changerOngletPrincipal('page-track', document.getElementById('nav-btn-track'));
+    simulerEtapesTimelineMagasin();
+  }
+
+  function simulerEtapesTimelineMagasin() {
+    const n1 = document.getElementById('step-node-1');
+    const n2 = document.getElementById('step-node-2');
+    const n3 = document.getElementById('step-node-3');
+    const blocRecup = document.getElementById('box-recuperation-bouton');
+
+    // Étape 1 : Validée
+    n1.classList.add('active');
+    n2.classList.remove('active');
+    n3.classList.remove('active');
+    blocRecup.style.display = 'none';
+
+    // Étape 2 : Préparation après 4 secondes
+    setTimeout(() => {
+      n1.classList.remove('active');
+      n2.classList.add('active');
+      genererToast("Le magasin rassemble vos ingrédients frais ! ⏳");
+    }, 4000);
+
+    // Étape 3 : Dispo après 9 secondes
+    setTimeout(() => {
+      n2.classList.remove('active');
+      n3.classList.add('active');
+      blocRecup.style.display = 'block'; // Fait apparaître le bouton d'action pour aller scanner
+      genererToast("Votre Box Cook'it est prête au comptoir ! 🎉");
+    }, 9000);
+  }
+
+  function allerAuScanner() {
+    changerOngletPrincipal('page-scan', document.getElementById('nav-btn-scan'));
+  }
+
+  // LOGIQUE DU SCANNER QR CODE & ÉTAPES DE CUISINE INTERACTIVES
+  function declencherScanSimule(cleRecette) {
+    const nomReel = (cleRecette === 'carbonara') ? "Pâtes Carbonara Maison" : "Wok de Légumes Thaï";
+    const dataRecette = detailsRecettesScanner[nomReel];
+
+    document.getElementById('scan-box-header').innerHTML = `
+      <div style="font-size:32px;">${dataRecette.emoji}</div>
+      <div>
+        <h4 style="font-size:14px; font-weight:700;">${nomReel}</h4>
+        <p style="font-size:10px; opacity:0.9;">QR Code d'origine vérifié ✓</p>
+      </div>
+    `;
+
+    totalIngredientsScan = dataRecette.ingredients.length;
+    ingredientsCochesScan = 0;
+    actualiserBarreProgressionScanner();
+
+    // Remplissage de la check-list des ingrédients
+    const boxChecklist = document.getElementById('scan-ingredients-checklist');
+    boxChecklist.innerHTML = `
+      <div class="block-title" style="margin-top:5px;">📦 Cochez pour vérifier le contenu de la Box :</div>
+      ${dataRecette.ingredients.map((ing, i) => `
+        <div class="scan-ing-card" onclick="cocherLigneIngredient(this, ${i})">
+          <span>${ing.name} (<strong>${ing.qty}</strong>)</span>
+          <div class="circle-check" id="scan-chk-idx-${i}"></div>
+        </div>
+      `).join('')}
+    `;
+
+    // Remplissage des étapes de cuisine
+    const boxSteps = document.getElementById('scan-steps-list');
+    boxSteps.innerHTML = dataRecette.steps.map(etape => `
+      <div class="recipe-step-item" onclick="this.classList.toggle('done')">
+        ${etape}
+      </div>
+    `).join('');
+
+    document.getElementById('scan-interactive-results').style.display = 'block';
+    genererToast("Scan de la box réussi ! Analyse en cours.");
+  }
+
+  function cocherLigneIngredient(elementCard, index) {
+    const caseCochee = document.getElementById(`scan-chk-idx-${index}`);
+    const estValide = caseCochee.classList.toggle('checked');
+    
+    elementCard.style.opacity = estValide ? '0.5' : '1';
+    caseCochee.textContent = estValide ? '✓' : '';
+    
+    ingredientsCochesScan += estValide ? 1 : -1;
+    actualiserBarreProgressionScanner();
+  }
+
+  function actualiserBarreProgressionScanner() {
+    const pourcentage = totalIngredientsScan > 0 ? Math.round((ingredientsCochesScan / totalIngredientsScan) * 100) : 0;
+    document.getElementById('progress-bar-fill').style.width = pourcentage + '%';
+    document.getElementById('progress-bar-text').textContent = `${ingredientsCochesScan} / ${totalIngredientsScan} ingrédient(s) certifié(s)`;
+
+    if(pourcentage === 100) {
+      genererToast("Parfait ! Tous vos ingrédients sont complets. À vos fourneaux ! 👨‍🍳");
+    }
+  }
+
+  // NAVIGATION ROUTAGE INTERNE
+  function changerOngletPrincipal(idPage, elementBouton) {
+    document.querySelectorAll('.app-page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+
+    document.getElementById(idPage).classList.add('active');
+    if(elementBouton) elementBouton.classList.add('active');
+
+    if(idPage === 'page-cart') {
+      rafraichirVuePanier();
+    }
+  }
+
+  // UTILITAIRE TOAST
+  function genererToast(message) {
+    const box = document.getElementById('toast-notif');
+    box.textContent = message;
+    box.style.display = 'block';
+    setTimeout(() => { box.style.display = 'none'; }, 2500);
+  }
+</script>
+
+</body>
+</html>
